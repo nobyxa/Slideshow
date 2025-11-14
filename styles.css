@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap');
+
+    body {
+      margin: 0;
+      background-color: #2b1a39;
+      font-family: 'Montserrat', sans-serif;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clock {
+      position: fixed;
+      top: 1rem;
+      right: 2rem;
+      font-size: 1.5rem;
+      color: #f4f6bc;
+      background-color: rgba(11, 30, 76, 0.85);
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .date {
+      display: block;
+      font-size: 1rem;
+      margin-top: 0.25rem;
+      color: #d5d7a4;
+    }
+
+    .slide {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      padding: 4rem 2rem;
+      box-sizing: border-box;
+      background-color: #2b1a39;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      margin-bottom: 2rem;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .notice-box,
+    .event-card,
+    .timetable-box {
+      background-color: #f4f6bc;
+      color: #0b1e4c;
+      width: 100%;
+      max-width: 900px;
+      padding: 1.5rem 2rem;
+      margin: 1rem 0;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      font-size: 1.5rem;
+    }
+
+    .timetable-box h3 {
+      background-color: #71bce5;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      color: #0b1e4c;
+      font-size: 1.75rem;
+      margin: -1.5rem -2rem 1rem -2rem;
+    }
+
+    .event-card h4 {
+      margin: 0.5rem 0 0.25rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    p {
+      margin: 0.5rem 0;
+      font-size: 1.25rem;
+    }

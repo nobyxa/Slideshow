@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPEN Slideshow Display</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap');
+
+    body {
+      margin: 0;
+      background-color: #2b1a39;
+      font-family: 'Montserrat', sans-serif;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clock {
+      position: fixed;
+      top: 1rem;
+      right: 2rem;
+      font-size: 1.5rem;
+      color: #f4f6bc;
+      background-color: rgba(11, 30, 76, 0.85);
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .date {
+      display: block;
+      font-size: 1rem;
+      margin-top: 0.25rem;
+      color: #d5d7a4;
+    }
+
+    .slide {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      padding: 4rem 2rem;
+      box-sizing: border-box;
+      background-color: #2b1a39;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      margin-bottom: 2rem;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .notice-box,
+    .event-card,
+    .timetable-box {
+      background-color: #f4f6bc;
+      color: #0b1e4c;
+      width: 100%;
+      max-width: 900px;
+      padding: 1.5rem 2rem;
+      margin: 1rem 0;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      font-size: 1.5rem;
+    }
+
+    .timetable-box h3 {
+      background-color: #71bce5;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      color: #0b1e4c;
+      font-size: 1.75rem;
+      margin: -1.5rem -2rem 1rem -2rem;
+    }
+
+    .event-card h4 {
+      margin: 0.5rem 0 0.25rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    p {
+      margin: 0.5rem 0;
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="clock" id="clock">
+    <span id="time"></span>
+    <span class="date" id="date"></span>
+  </div>
+
+  <div class="slide active" id="notices"></div>
+  <div class="slide" id="timetable"></div>
+  <div class="slide" id="events"></div>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach((s, i) => s.classList.toggle("active", i === index));
+    }
+
+    setInterval(() => {
+      currentSlide = (currentSlide + 1) % slides.length;
+      showSlide(currentSlide);
+    }, 15000);
+
+    function updateClock() {
+      const timeEl = document.getElementById("time");
+      const dateEl = document.getElementById("date");
+      const now = new Date();
+
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const date = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+      timeEl.textContent = time;
+      dateEl.textContent = date;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Determine today's weekday
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const todayIndex = new Date().getDay();
+    const todayName = days[todayIndex];
+
+    // SheetBest URLs
+    const urls = {
+      notices: 'https://sheet.best/api/sheets/09ca670e-108a-4f74-a286-5641dbab0682/tabs/Notices',
+      timetable: 'https://sheet.best/api/sheets/09ca670e-108a-4f74-a286-5641dbab0682/tabs/Timetable',
+      events: 'https://sheet.best/api/sheets/09ca670e-108a-4f74-a286-5641dbab0682/tabs/ESUG'
+    };
+
+    fetch(urls.notices)
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById('notices');
+        container.innerHTML = '<h1>NOTICES</h1>' +
+          data.map(item => `<div class="notice-box">${item.Notices}</div>`).join('');
+      })
+      .catch(err => {
+        document.getElementById('notices').innerHTML = '<h1>NOTICES</h1><p>Unable to load notices.</p>';
+      });
+
+    fetch(urls.timetable)
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById('timetable');
+        const grouped = {};
+        const todayData = data.filter(item => item.day === todayName); // Add "day" column in your sheet
+
+        todayData.forEach(({ level, time, course }) => {
+          if (!grouped[level]) grouped[level] = [];
+          grouped[level].push(`<p>${time} – ${course}</p>`);
+        });
+
+        container.innerHTML = `<h1>${todayName.toUpperCase()} TIMETABLE</h1>` +
+          Object.entries(grouped).map(([level, entries]) => `
+            <div class="timetable-box">
+              <h3>${level}</h3>
+              ${entries.join('')}
+            </div>
+          `).join('');
+      })
+      .catch(err => {
+        document.getElementById('timetable').innerHTML = `<h1>${todayName.toUpperCase()} TIMETABLE</h1><p>Error loading timetable.</p>`;
+      });
+
+    fetch(urls.events)
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById('events');
+        container.innerHTML = '<h1>ESUG WEEK</h1>' +
+          data.map(({ date, description }) => `
+            <div class="event-card">
+              <h4>${date}</h4>
+              <p>${description}</p>
+            </div>`).join('');
+      })
+      .catch(err => {
+        document.getElementById('events').innerHTML = '<h1>ESUG WEEK</h1><p>Error loading events.</p>';
+      });
+  </script>
+</body>
+</html>
